@@ -11,7 +11,7 @@ reliably for an unattended daily job.
 
 ## Categories scraped
 
-This pulls directly from six model-specific Barnstormers category pages
+This pulls directly from seven model-specific Barnstormers category pages
 (each a dedicated model page, not a broad manufacturer hub):
 
 - [C-120 Taildragger](https://www.barnstormers.com/category-17372-Cessna--C-120-Taildragger.html)
@@ -20,6 +20,7 @@ This pulls directly from six model-specific Barnstormers category pages
 - [C-180 Skywagon](https://www.barnstormers.com/category-17396-Cessna--C-180-Skywagon.html)
 - [C-185](https://www.barnstormers.com/category-17400-Cessna--C-185.html)
 - [C-195](https://www.barnstormers.com/category-17404-Cessna--C-195.html)
+- [L-19 / 305A Bird Dog](https://www.barnstormers.com/category-17459-Cessna--L-19-305A-Bird-Dog.html)
 
 Edit `CATEGORY_URLS` in `scraper/barnstormers.py` to change this list.
 
@@ -39,7 +40,7 @@ instead.)
 
 ## How it works
 
-- `scraper/barnstormers.py` fetches each of the six category pages above,
+- `scraper/barnstormers.py` fetches each of the seven category pages above,
   follows pagination, and visits every listing's detail page to pull out the
   price, location, and posted date (falling back to regex heuristics over the
   visible text since the site doesn't expose structured data). The title is
@@ -47,13 +48,15 @@ instead.)
   one generic `<title>`/`<h1>`.
 - On top of the off-brand filter above, only whole-aircraft-for-sale listings are
   kept. Each ad's title must match one of the six target model numbers
-  (120/140/170/180/185/195, see `_extract_model` in `scraper/barnstormers.py`);
+  (120/140/170/180/185/195) or a Bird Dog name (L-19, O-1, OE-1, 305, "Bird Dog" or
+  "Birddog"), see `_extract_model` in `scraper/barnstormers.py`;
   titles that read as parts, accessories, services, or raffles are dropped. Every
   surviving listing's title is rewritten to a canonical **`YEAR Cessna MODEL`**
   form when the ad states a model year (e.g. `1949 Cessna 170A`), or just
   **`Cessna MODEL`** when it doesn't - a missing year isn't disqualifying, since
   plenty of genuine ads simply don't state one in the title - regardless of how
-  the original ad was worded, so the page reads consistently.
+  the original ad was worded, so the page reads consistently. Bird Dogs keep the
+  designation the seller used, e.g. `1951 Cessna L-19A Bird Dog`.
 - `main.py` runs the scraper, de-duplicates results, and renders them into
   `docs/index.html` titled **"Other Cessna Ads on the Web"**, with
   one row per listing: Title (linked to the original ad), Price, Location,

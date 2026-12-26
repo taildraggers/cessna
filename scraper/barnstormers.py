@@ -1,6 +1,6 @@
 """Scraper for classic Cessna taildragger listings on barnstormers.com.
 
-Pulls directly from six model-specific Barnstormers category pages (each one
+Pulls directly from seven model-specific Barnstormers category pages (each one
 a dedicated Cessna model page, not a broad manufacturer hub). Testing found a
 small amount of off-brand contamination even on these dedicated pages (a
 Bellanca Decathlon, a Piper Vagabond, a Helio Courier, a car trade ad mixed
@@ -8,8 +8,9 @@ in among the genuine Cessna listings/parts), so titles naming a different
 manufacturer are dropped.
 
 On top of that, only whole-aircraft-for-sale listings are published: each
-ad's title must state a model year and match one of the six target model
-numbers (120/140/170/180/185/195), and titles that look like parts/
+ad's title must match one of the six target model numbers
+(120/140/170/180/185/195) or a Bird Dog name (L-19/O-1/OE-1/305/"Bird Dog"),
+and titles that look like parts/
 accessories/services/raffles are dropped. Surviving titles are rewritten to
 a canonical "YEAR Cessna MODEL" form so every listing follows the same
 format.
@@ -42,6 +43,7 @@ CATEGORY_URLS = [
     f"{BASE}/category-17396-Cessna--C-180-Skywagon.html",
     f"{BASE}/category-17400-Cessna--C-185.html",
     f"{BASE}/category-17404-Cessna--C-195.html",
+    f"{BASE}/category-17459-Cessna--L-19-305A-Bird-Dog.html",
 ]
 
 MAX_PAGES = 10
@@ -76,8 +78,44 @@ _MODEL_NUMBER_RE = re.compile(r"\bc?(120|140|170|180|185|195)([a-z])?\b", re.IGN
 _SKYWAGON_RE = re.compile(r"skywagon", re.IGNORECASE)
 
 
+# The Cessna 305 / L-19 / O-1 / OE-1 are all the same airplane, the Bird Dog.
+# Separators are optional spaces or hyphens because titles usually come from a
+# URL slug, where "L-19E" has already become "L 19E". Ordered from most to
+# least specific: the first one found is the designation published.
+_BIRD_DOG_DESIGNATIONS = [
+    ("L-19", re.compile(r"\bL[\s-]*19([a-z])?\b", re.IGNORECASE)),
+    ("OE-1", re.compile(r"\bOE[\s-]*1([a-z])?\b", re.IGNORECASE)),
+    ("O-1", re.compile(r"\bO[\s-]*1([a-z])?\b", re.IGNORECASE)),
+    # A bare 305 can also be an hours or horsepower figure ("305 SMOH").
+    ("305", re.compile(
+        r"\bc?305([a-z])?\b(?!\s*(?:hp|hrs?|hours?|tt|ttaf|ttsn|smoh|stoh|sfoh|snew|since)\b)",
+        re.IGNORECASE,
+    )),
+]
+_BIRD_DOG_NAME_RE = re.compile(r"\bbird[\s-]*dogs?\b", re.IGNORECASE)
+
+
+def _extract_bird_dog(title: str) -> tuple[int, str] | None:
+    """Return (position of the first Bird Dog mention, canonical model)."""
+    name_match = _BIRD_DOG_NAME_RE.search(title)
+    positions = [name_match.start()] if name_match else []
+    model = None
+    for designation, pattern in _BIRD_DOG_DESIGNATIONS:
+        match = pattern.search(title)
+        if match:
+            positions.append(match.start())
+            model = model or f"{designation}{(match.group(1) or '').upper()} Bird Dog"
+    if not positions:
+        return None
+    return min(positions), model or "Bird Dog"
+
+
 def _extract_model(title: str) -> tuple[str, str] | None:
     match = _MODEL_NUMBER_RE.search(title)
+    bird_dog = _extract_bird_dog(title)
+    # If a title mentions both, whichever comes first is the airplane for sale.
+    if bird_dog and (not match or bird_dog[0] < match.start()):
+        return MAKE, bird_dog[1]
     if not match:
         return None
     model = match.group(1) + (match.group(2) or "").upper()

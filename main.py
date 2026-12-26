@@ -27,6 +27,7 @@ EXTERNAL_SEARCH_LINKS = [
     ("Trade-A-Plane: Cessna 185", "https://www.trade-a-plane.com/search?category_level1=Single+Engine+Piston&make=CESSNA&model_group=CESSNA+185+SERIES&s-type=aircraft"),
     ("Trade-A-Plane: Cessna 190", "https://www.trade-a-plane.com/search?category_level1=Single+Engine+Piston&make=CESSNA&model=190&s-type=aircraft"),
     ("Trade-A-Plane: Cessna 195", "https://www.trade-a-plane.com/search?category_level1=Single+Engine+Piston&make=CESSNA&model_group=CESSNA+195+SERIES&s-type=aircraft"),
+    ("Trade-A-Plane: Cessna L-19 Bird Dog", "https://www.trade-a-plane.com/search?category_level1=Single+Engine+Piston&make=CESSNA&model_group=CESSNA+L19+SERIES&s-type=aircraft"),
     ("Controller", "https://www.controller.com/listings?keywords=cessna"),
     ("ASO", "https://aso.com/search?q=Cessna"),
 ]
