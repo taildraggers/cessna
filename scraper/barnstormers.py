@@ -83,7 +83,8 @@ _SKYWAGON_RE = re.compile(r"skywagon", re.IGNORECASE)
 # URL slug, where "L-19E" has already become "L 19E". Ordered from most to
 # least specific: the first one found is the designation published.
 _BIRD_DOG_DESIGNATIONS = [
-    ("L-19", re.compile(r"\bL[\s-]*19([a-z])?\b", re.IGNORECASE)),
+    # The OE lookahead covers run-together titles like "L19OE-1".
+    ("L-19", re.compile(r"\bL[\s-]*19(?:([a-z])?\b|(?=OE))", re.IGNORECASE)),
     ("OE-1", re.compile(r"\bOE[\s-]*1([a-z])?\b", re.IGNORECASE)),
     ("O-1", re.compile(r"\bO[\s-]*1([a-z])?\b", re.IGNORECASE)),
     # A bare 305 can also be an hours or horsepower figure ("305 SMOH").

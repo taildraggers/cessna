@@ -193,7 +193,7 @@ EXCLUDE_KEYWORDS = [
     "decal", "decals", "poster", "ski", "skis", "brake", "brakes",
     "tire", "tires", "tube", "tubes", "empennage", "fuselage", "cabin",
     "canopy", "windshield", "exhaust", "muffler", "harness", "wiring",
-    "panel", "yoke", "control column", "controls", "cable", "cables",
+    "panel", "yoke", "control column", "control stick", "control sticks", "assy", "controls", "cable", "cables",
     "throttle", "hardware", "hose", "hoses", "fitting", "fittings",
     "bearing", "bearings", "tailwheel", "upholstery", "sump", "dipstick",
     "connecting rods", "stc", "governor", "governors", "winter front", "winter fronts",
